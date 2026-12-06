@@ -1,7 +1,7 @@
 {
  "kev_keywords": ["linux", "kernel", "ubuntu", "debian", "red hat", "rhel", "openssh", "openssl", "sudo", "glibc", "systemd", "polkit", "bash", "grub", "util-linux", "dbus", "samba", "cups", "nginx", "apache http", "netfilter", "kubernetes", "kubelet", "kubectl", "k3s", "rancher", "openshift", "containerd", "cri-o", "runc", "docker", "podman", "buildah", "helm", "etcd", "istio", "envoy", "cilium", "calico", "argo", "flux", "traefik", "kyverno", "harbor", "coredns", "cert-manager", "vmware tanzu", "sap"],
  "sap_months": 12,
- "nvd_days": 30,
+ "nvd_days": 120,
  "osv_days": 14,
  "redhat_days": 60,
  "osv_dumps": [
