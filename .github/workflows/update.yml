@@ -2,7 +2,7 @@ name: update-portal
 on:
   push:
     branches: [main]
-  schedule: [{cron: "23 */6 * * *"}]
+  schedule: [{cron: "29 */6 * * *"}]
   workflow_dispatch:
 
 permissions:
@@ -12,12 +12,12 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -35,12 +35,33 @@ jobs:
 
       - run: python -m unittest discover -s tests -v
 
-      - run: python collector/collector.py
+      - name: Collect vulnerability data
+        run: python -u collector/collector.py
         env:
           VULN_DB: vulns.db
           VULN_JSON: site/vulns.json
           NVD_API_KEY: "${{ secrets.NVD_API_KEY }}"
           SITE_URL: "${{ vars.SITE_URL }}"
+
+      - name: Validate generated data
+        run: |
+          test -s site/vulns.json
+          test -s site/status.json
+          python - <<'PY'
+          import json
+          with open("site/status.json", encoding="utf-8") as f:
+              status = json.load(f)
+          with open("site/vulns.json", encoding="utf-8") as f:
+              vulns = json.load(f)
+          if not isinstance(vulns, list) or not vulns:
+              raise SystemExit("vulns.json is empty or invalid")
+          if status.get("total") != len(vulns):
+              raise SystemExit(f"status total {status.get('total')} != JSON records {len(vulns)}")
+          print(f"Generated {len(vulns)} unique CVEs")
+          print(f"Generated at: {status.get('generated_at')}")
+          print(f"Sources: {status.get('run', {})}")
+          print(f"Errors: {status.get('errors', {})}")
+          PY
 
       - uses: actions/configure-pages@v5
 
